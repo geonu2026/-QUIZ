@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>경영과 사회 기말 기출 퀴즈</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a2e;--ink2:#4a4a6a;--ink3:#9494aa;
+  --bg:#f4f3f8;--card:#ffffff;
+  --primary:#3730a3;--primary-l:#eef2ff;--primary-ll:#6366f1;
+  --gold:#d97706;--gold-l:#fef3c7;
+  --ok:#059669;--ok-l:#d1fae5;
+  --err:#dc2626;--err-l:#fee2e2;
+  --warn:#ea580c;--warn-l:#fff7ed;
+  --border:#e5e4f0;--r:16px;
+  --sh:0 2px 16px rgba(55,48,163,.08);
+  --sh2:0 8px 32px rgba(55,48,163,.14);
+}
+body{
+  font-family:'Noto Sans KR',sans-serif;
+  background:var(--bg);color:var(--ink);
+  min-height:100vh;
+}
+
+/* ── SCREENS ── */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ── START ── */
+#start{
+  min-height:100vh;
+  background:linear-gradient(150deg,#1e1b4b 0%,#3730a3 55%,#4f46e5 100%);
+  display:none;align-items:center;justify-content:center;padding:24px;
+}
+#start.active{display:flex}
+.start-card{
+  background:white;border-radius:24px;padding:48px 40px;
+  max-width:460px;width:100%;text-align:center;
+  box-shadow:0 32px 80px rgba(0,0,0,.25);
+}
+.start-badge{
+  display:inline-block;background:var(--primary-l);color:var(--primary);
+  font-size:.75rem;font-weight:700;letter-spacing:.08em;
+  padding:5px 14px;border-radius:50px;margin-bottom:20px;text-transform:uppercase;
+}
+.start-card h1{
+  font-size:1.9rem;font-weight:900;color:var(--ink);
+  line-height:1.2;margin-bottom:8px;
+}
+.start-card .tagline{color:var(--ink2);font-size:.95rem;margin-bottom:32px}
+.start-stats{display:flex;justify-content:center;gap:28px;margin-bottom:36px}
+.s-stat .num{display:block;font-size:2rem;font-weight:900;color:var(--primary)}
+.s-stat .lbl{font-size:.75rem;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.btn-go{
+  width:100%;padding:16px;
+  background:linear-gradient(135deg,#3730a3,#6366f1);
+  color:white;border:none;border-radius:12px;
+  font-size:1rem;font-weight:700;cursor:pointer;
+  font-family:inherit;transition:.2s;
+  box-shadow:0 4px 20px rgba(99,102,241,.4);
+}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(99,102,241,.5)}
+.topics-row{
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:24px;
+}
+.t-pill{
+  padding:4px 11px;border-radius:50px;font-size:.72rem;font-weight:600;
+  color:white;opacity:.9;
+}
+
+/* ── QUIZ LAYOUT ── */
+#quiz{padding:20px;max-width:720px;margin:0 auto}
+
+.hdr{
+  background:white;border-radius:14px;padding:14px 20px;
+  box-shadow:var(--sh);margin-bottom:16px;
+}
+.hdr-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.prog-bar{flex:1;height:7px;background:var(--border);border-radius:50px;overflow:hidden}
+.prog-fill{
+  height:100%;border-radius:50px;
+  background:linear-gradient(90deg,var(--primary),var(--primary-ll));
+  transition:.4s cubic-bezier(.4,0,.2,1);
+}
+.prog-pct{font-size:.82rem;font-weight:700;color:var(--primary);min-width:36px;text-align:right}
+.hdr-bot{display:flex;justify-content:space-between;align-items:center}
+.q-num{font-size:.82rem;color:var(--ink3);font-weight:500}
+.score-chip{
+  background:var(--primary-l);color:var(--primary);
+  font-size:.8rem;font-weight:700;
+  padding:3px 12px;border-radius:50px;
+}
+
+/* ── QUESTION CARD ── */
+.q-card{
+  background:white;border-radius:var(--r);
+  box-shadow:var(--sh2);overflow:hidden;
+}
+.q-topic-bar{height:4px}
+.q-body{padding:28px 28px 0}
+.topic-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:50px;
+  font-size:.73rem;font-weight:700;color:white;
+  margin-bottom:14px;
+}
+.q-text{
+  font-size:1.05rem;font-weight:600;line-height:1.7;
+  color:var(--ink);margin-bottom:22px;
+}
+.opts{
+  display:flex;flex-direction:column;gap:9px;
+  padding:0 28px 24px;
+}
+.opt{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:13px 16px;border:2px solid var(--border);
+  border-radius:10px;background:white;cursor:pointer;
+  transition:.18s;font-family:inherit;text-align:left;
+  color:var(--ink);font-size:.93rem;line-height:1.55;
+  width:100%;
+}
+.opt:hover:not(:disabled){
+  border-color:var(--primary-ll);
+  background:#f5f3ff;
+}
+.opt-ltr{
+  min-width:26px;height:26px;border-radius:50%;
+  background:var(--bg);color:var(--ink3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.78rem;font-weight:700;flex-shrink:0;transition:.18s;
+  margin-top:1px;
+}
+.opt.is-correct{border-color:var(--ok);background:var(--ok-l)}
+.opt.is-correct .opt-ltr{background:var(--ok);color:white}
+.opt.is-wrong{border-color:var(--err);background:var(--err-l)}
+.opt.is-wrong .opt-ltr{background:var(--err);color:white}
+.opt.is-missed{border-color:var(--warn);background:var(--warn-l)}
+.opt.is-missed .opt-ltr{background:var(--warn);color:white}
+.opt:disabled{cursor:default}
+
+/* ── EXPLANATION ── */
+.exp-area{
+  margin:0 28px 28px;
+  animation:slideUp .28s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.exp-correct{
+  background:#eff6ff;border-left:4px solid #3b82f6;
+  border-radius:0 10px 10px 0;padding:14px 16px;margin-bottom:10px;
+}
+.exp-correct .exp-title{
+  font-size:.78rem;font-weight:700;color:#1d4ed8;margin-bottom:5px;
+  letter-spacing:.04em;text-transform:uppercase;
+}
+.exp-correct p{font-size:.9rem;line-height:1.65;color:#1e3a5f}
+.exp-wrongs{display:flex;flex-direction:column;gap:7px}
+.exp-wrong{
+  background:#f8f7ff;border:1px solid var(--border);
+  border-radius:9px;padding:11px 14px;
+}
+.exp-wrong .wlabel{
+  font-size:.75rem;font-weight:700;color:var(--ink3);margin-bottom:3px;
+}
+.exp-wrong .wlabel .wltr{
+  display:inline-block;width:18px;height:18px;border-radius:50%;
+  font-size:.7rem;text-align:center;line-height:18px;
+  margin-right:4px;color:white;
+}
+.exp-wrong p{font-size:.87rem;line-height:1.55;color:var(--ink2)}
+
+/* ── NEXT BTN ── */
+.btn-next{
+  display:block;width:calc(100% - 56px);margin:0 28px 28px;
+  padding:13px;background:var(--primary);color:white;
+  border:none;border-radius:10px;font-size:.95rem;font-weight:700;
+  cursor:pointer;font-family:inherit;transition:.18s;
+}
+.btn-next:hover{background:#2d2891;transform:translateY(-1px)}
+.hidden{display:none!important}
+
+/* ── RESULT ── */
+#result{
+  min-height:100vh;
+  background:linear-gradient(150deg,#1e1b4b,#3730a3 55%,#4f46e5);
+  display:none;align-items:center;justify-content:center;padding:24px;
+}
+#result.active{display:flex}
+.res-card{
+  background:white;border-radius:24px;padding:44px 36px;
+  max-width:500px;width:100%;text-align:center;
+  box-shadow:0 32px 80px rgba(0,0,0,.25);
+}
+.res-emoji{font-size:3.5rem;margin-bottom:12px}
+.res-card h2{font-size:1.5rem;font-weight:900;color:var(--ink);margin-bottom:6px}
+.res-card .res-sub{color:var(--ink2);font-size:.9rem;margin-bottom:28px}
+.score-ring{
+  width:130px;height:130px;border-radius:50%;
+  background:linear-gradient(135deg,#3730a3,#6366f1);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:0 auto 28px;box-shadow:0 8px 32px rgba(99,102,241,.4);
+}
+.score-ring .sn{font-size:2.2rem;font-weight:900;color:white;line-height:1}
+.score-ring .sd{font-size:.85rem;color:rgba(255,255,255,.7);margin-top:3px}
+.topic-results{margin-bottom:28px;text-align:left}
+.topic-results h4{
+  font-size:.8rem;font-weight:700;color:var(--ink3);letter-spacing:.06em;
+  text-transform:uppercase;margin-bottom:12px;text-align:center;
+}
+.tr-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tr-name{font-size:.82rem;font-weight:600;color:var(--ink);min-width:85px}
+.tr-bg{flex:1;height:7px;background:var(--border);border-radius:50px;overflow:hidden}
+.tr-fill{height:100%;border-radius:50px;transition:1.2s cubic-bezier(.4,0,.2,1)}
+.tr-score{font-size:.78rem;color:var(--ink3);min-width:40px;text-align:right;font-weight:600}
+.res-btns{display:flex;flex-direction:column;gap:10px}
+.btn-retry{
+  padding:14px;background:linear-gradient(135deg,#3730a3,#6366f1);
+  color:white;border:none;border-radius:12px;
+  font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:.2s;box-shadow:0 4px 16px rgba(99,102,241,.35);
+}
+.btn-retry:hover{transform:translateY(-2px)}
+
+@media(max-width:480px){
+  .start-card,.res-card{padding:36px 24px}
+  #quiz{padding:12px}
+  .q-body{padding:22px 20px 0}
+  .opts{padding:0 20px 20px}
+  .exp-area{margin:0 20px 20px}
+  .btn-next{width:calc(100% - 40px);margin:0 20px 20px}
+  .q-text{font-size:1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ── START SCREEN ── -->
+<div id="start" class="screen active">
+  <div class="start-card">
+    <span class="start-badge">📖 기출 종합</span>
+    <h1>경영과 사회<br>기말 퀴즈</h1>
+    <p class="tagline">2021 ~ 2025년 족보 5개 종합</p>
+    <p class="tagline" style="font-size:.8rem;color:#a5b4fc;margin-top:-20px">제작자 김건우</p>
+    <div class="start-stats">
+      <div class="s-stat"><span class="num" id="totalCount">48</span><span class="lbl">문제</span></div>
+      <div class="s-stat"><span class="num">5</span><span class="lbl">기출연도</span></div>
+      <div class="s-stat"><span class="num">10</span><span class="lbl">주제</span></div>
+    </div>
+    <button class="btn-go" onclick="startQuiz()">퀴즈 시작하기 →</button>
+    <div class="topics-row" id="topicPills"></div>
+  </div>
+</div>
+
+<!-- ── QUIZ SCREEN ── -->
+<div id="quiz" class="screen">
+  <div class="hdr">
+    <div class="hdr-top">
+      <div class="prog-bar"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+      <span class="prog-pct" id="pPct">0%</span>
+    </div>
+    <div class="hdr-bot">
+      <span class="q-num" id="qNum">1 / 48</span>
+      <span class="score-chip" id="scoreChip">점수 0</span>
+    </div>
+  </div>
+  <div class="q-card">
+    <div class="q-topic-bar" id="topicBar"></div>
+    <div class="q-body">
+      <span class="topic-tag" id="topicTag"></span>
+      <p class="q-text" id="qText"></p>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="exp-area hidden" id="expArea">
+      <div class="exp-correct">
+        <div class="exp-title">✅ 정답 해설</div>
+        <p id="expMain"></p>
+      </div>
+      <div class="exp-wrongs" id="expWrongs"></div>
+    </div>
+    <button class="btn-next hidden" id="btnNext" onclick="nextQ()">다음 문제 →</button>
+  </div>
+</div>
+
+<!-- ── RESULT SCREEN ── -->
+<div id="result" class="screen">
+  <div class="res-card">
+    <div class="res-emoji" id="resEmoji">🎉</div>
+    <h2 id="resTitle">수고하셨습니다!</h2>
+    <p class="res-sub" id="resSub"></p>
+    <div class="score-ring">
+      <span class="sn" id="finalScore">0</span>
+      <span class="sd" id="finalTotal">/ 48</span>
+    </div>
+    <div class="topic-results">
+      <h4>주제별 결과</h4>
+      <div id="topicResults"></div>
+    </div>
+    <div class="res-btns">
+      <button class="btn-retry" onclick="restartQuiz()">🔄 다시 도전하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOPIC_COLORS = {
+  '세계화':'#3b82f6','국제경영':'#8b5cf6','기업경영':'#0ea5e9',
+  '기술/디지털':'#6366f1','재무/금융':'#10b981','회계':'#f59e0b',
+  '서비스':'#06b6d4','운영관리':'#059669','경영정보':'#7c3aed','마케팅':'#ec4899'
+};
+
+const LETTERS = ['A','B','C','D'];
+
+const QUESTIONS = [
+  {t:'세계화',
+   q:'다음 설명 중 틀린 것은?',
+   o:["기업의 '규모의 경제'(Economies of Scale)는 더 넓은 시장을 찾으려는 무역의 동인이 될 수 있다.",
+      "2007~2009년 글로벌 금융위기 기간 지속적으로 상승하던 세계화의 추세가 더욱 가속화되었다.",
+      "글로벌 불균형(Global Current Account Imbalance)은 미국과 중국의 경상수지 불균형으로 나타나는 현상이다.",
+      "한국의 반도체 수출과 같은 무역 패턴은 설명이 어렵기 때문에 기업의 특성에서 이유를 찾는 연구가 시작되고 있다."],
+   a:1,
+   e:"글로벌 금융위기(2007~2009) 기간에는 국제 무역·투자가 급감하여 세계화 추세가 오히려 둔화되었습니다. 가속화된 것이 아닙니다.",
+   w:["규모의 경제: 생산량이 클수록 단위 비용이 낮아지므로 더 넓은 해외 시장을 찾게 됩니다. ✓ 올바른 설명",
+      null,
+      "미국의 대규모 경상수지 적자와 중국의 흑자로 대표되는 글로벌 불균형입니다. ✓ 올바른 설명",
+      "기업 이질성(firm heterogeneity) 관점에서 이를 설명하는 연구가 활발히 진행 중입니다. ✓ 올바른 설명"]},
+
+  {t:'세계화',
+   q:'세계화의 도전(Challenge)과 관련이 없는 것은?',
+   o:["정치, 경제, 사회 여러 분야에서 국가의 주권이 위협을 받을 수 있다.",
+      "세계 수요가 급속도로 확대됨에 따라 자원의 고갈과 환경·빈곤 문제가 발생하고 있다.",
+      "일부 자본가가 시장 점유를 집중하게 되고 소득 불평등이 심화될 수 있다.",
+      "무역이 확대되면서 소비자는 국내 상품에는 관심이 없어졌다."],
+   a:3,
+   e:"소비자의 국내 상품 관심 감소는 세계화의 도전(Challenge)이 아닙니다. 도전은 국가 주권 약화, 자원 고갈, 소득 불평등 같은 사회경제적 문제를 의미합니다.",
+   w:["국제기구·다국적기업 영향력 확대로 국가 주권이 약화될 수 있습니다. ✓ 세계화의 도전",
+      "글로벌 소비 폭증으로 자원 고갈·환경 파괴·빈곤 심화 문제가 발생합니다. ✓ 세계화의 도전",
+      "소수 대기업/자본가의 시장 독점과 소득 양극화 심화도 핵심 도전입니다. ✓ 세계화의 도전",
+      null]},
+
+  {t:'국제경영',
+   q:'___는(은) 국가간 일어나는 기업의 제반활동(무역, 투자, 운송 등)을 일컬으며 이를 통해 세계화가 촉진되었다.',
+   o:["국제전략(International strategy)",
+      "국제경영(International business)",
+      "경영전략(Business strategy)",
+      "국제관계(International relations)"],
+   a:1,
+   e:"국제경영(International business)은 국가 간 무역·투자·운송 등 기업의 모든 경영 활동을 포괄하는 개념으로, 이러한 활동들이 세계화를 촉진합니다.",
+   w:["국제전략은 해외 진출 시 사용하는 전략적 접근 방식(예: 표준화 vs 현지화 전략)입니다.",
+      null,
+      "경영전략은 기업의 일반적 목표 달성을 위한 전략으로 반드시 국제적 범위를 포함하지 않습니다.",
+      "국제관계는 국가 간 정치·외교 관계를 다루는 학문 분야입니다."]},
+
+  {t:'기업경영',
+   q:'다음 중 내적지향적(Internally-oriented) 기업활동에 속하지 않는 것은?',
+   o:["생산성 향상","품질관리","고객관리","노사관계 관리"],
+   a:2,
+   e:"고객관리는 기업 외부의 고객과 관계를 구축·유지하는 외적지향적(Externally-oriented) 활동입니다. 나머지 세 가지는 모두 기업 내부 운영 효율화에 집중하는 내적지향적 활동입니다.",
+   w:["생산성 향상은 내부 자원·프로세스 효율화입니다. ✓ 내적지향적",
+      "품질관리는 내부 제품·서비스 품질을 향상시키는 활동입니다. ✓ 내적지향적",
+      null,
+      "노사관계 관리는 내부 인적자원과 관련된 활동입니다. ✓ 내적지향적"]},
+
+  {t:'기술/디지털',
+   q:'다음 중 인공지능(AI) 기술이 대체 가능한 인간의 활동/직업을 선택하시오.',
+   o:["개인적인 욕구/필요 해결(addressing personal needs)",
+      "교육 및 양육(teaching and nursing children)",
+      "모두 해당하지 않음",
+      "예술 활동(being artistic)"],
+   a:2,
+   e:"수업에서 다룬 내용에 따르면 개인적 욕구 해결·교육·양육·예술 활동은 인간의 공감·창의성·감성이 요구되는 영역으로 현재 AI 기술로 완전한 대체가 어렵습니다. 세 가지 모두 해당하지 않습니다.",
+   w:["공감과 개인화된 인간적 연결이 필요하여 AI 대체가 어렵습니다.",
+      "아이와의 감정적 유대, 개별 지도 등 인간 고유의 능력이 요구됩니다.",
+      null,
+      "창의적 표현과 감성적 소통이 핵심으로 AI가 일부 모방은 가능하나 완전 대체는 어렵습니다."]},
+
+  {t:'재무/금융',
+   q:'1926년부터 최근까지 미국 시장에서 다음 중 어떤 자산군이 가장 높은 수익을 거두었는가?',
+   o:["중소기업 주식","단기 정부채권","장기 정부채권","대기업 주식"],
+   a:0,
+   e:"중소기업 주식(소형주)이 가장 높은 수익률을 기록했습니다. 이를 '소형주 프리미엄(Small-cap premium)'이라 하며, 위험이 높은 만큼 투자자들이 더 높은 수익을 요구하기 때문입니다.",
+   w:[null,
+      "단기 국채는 안전하지만 수익률이 가장 낮습니다. 위험↓ = 기대수익↓",
+      "장기 국채는 단기 국채보다 높지만 주식보다 낮습니다.",
+      "대기업 주식도 채권보다는 높지만, 소형주 수익률보다는 낮았습니다."]},
+
+  {t:'회계',
+   q:'이해관계자 자본주의(Stakeholder capitalism)에 대한 설명으로 옳은 것은?',
+   o:["자본은 대체가능하다고 생각한다.",
+      "거래가능한 재무적인 자본만이 고려된다.",
+      "포괄적인 자본주의라고 불린다.",
+      "자본유지 개념은 총 재무자본을 기초로 한다."],
+   a:2,
+   e:"이해관계자 자본주의는 주주뿐 아니라 직원·고객·공급업체·지역사회 등 모든 이해관계자를 위한 가치를 창출하는 자본주의 형태로, '포괄적 자본주의(Inclusive capitalism)'라고도 불립니다.",
+   w:["이해관계자 자본주의는 자본이 서로 대체 불가능하다는 입장입니다. (인적자본 ≠ 재무자본)",
+      "재무적 자본만 고려하는 것은 전통적 주주자본주의의 특징입니다.",
+      null,
+      "총 재무자본 기초는 전통 재무회계의 개념으로, 이해관계자 자본주의는 더 포괄적 자본 개념을 씁니다."]},
+
+  {t:'재무/금융',
+   q:'차익거래(arbitrage opportunity)에 대한 설명으로 맞는 것은?',
+   o:["증권 가격이 더 정확하게 형성될수록, 차익거래 기회는 늘어난다.",
+      "단기적으로는 극소수의 차익거래 기회가 있으나, 장기적으로는 무수히 많은 기회가 존재한다.",
+      "효율적인 시장에서는 무수히 많은 차익거래 기회가 존재한다.",
+      "차익거래 기회의 존재는 저렴한 수업료로 우수한 강의를 받을 수 있는 것으로 비유할 수 있다."],
+   a:3,
+   e:"차익거래는 무위험·무비용으로 수익을 얻는 기회입니다. '저렴한 비용으로 높은 가치'를 얻는 것과 비유할 수 있습니다. 효율적 시장에서는 이러한 기회가 빠르게 사라집니다.",
+   w:["시장이 효율적일수록(가격이 정확할수록) 차익거래 기회는 줄어듭니다. 반비례 관계입니다.",
+      "장기적으로도 차익거래 기회는 극히 드뭅니다. 참여자들이 즉시 소진시킵니다.",
+      "효율적 시장(EMH)에서는 차익거래 기회가 거의 없습니다. 이것이 효율적 시장의 정의입니다.",
+      null]},
+
+  {t:'서비스',
+   q:'서비스에 대한 설명으로 옳지 않은 것은?',
+   o:["서비스는 제조업에 비하여 국가 경제에 미치는 영향이 적다.",
+      "서비스의 질은 고객에 따라 다르게 평가되어질 수 있다.",
+      "서비스는 보통 고객 참여를 필요로 한다.",
+      "공장 내에서도 서비스에 해당하는 영역이 존재한다."],
+   a:0,
+   e:"현대 경제에서 서비스업은 대부분 선진국 GDP의 70~80%를 차지하며, 고용 창출에서도 제조업을 훨씬 앞섭니다. '영향이 적다'는 표현은 명백히 틀렸습니다.",
+   w:[null,
+      "동일 서비스라도 고객의 기대·경험·배경에 따라 품질 평가가 달라집니다(이질성/Heterogeneity). ✓ 올바른 설명",
+      "생산과 소비가 동시에 일어나며 고객이 직접 참여합니다(비분리성/Inseparability). ✓ 올바른 설명",
+      "제조 공장 내에도 경비·청소·식당·IT 지원 등 서비스 영역이 존재합니다. ✓ 올바른 설명"]},
+
+  {t:'운영관리',
+   q:'다음 중 지속 가능 제조(sustainable manufacturing)로 보기에 어려운 것은?',
+   o:["원료 공급자(supplier)를 공정하게 대우한다.",
+      "환경 친화적인 원료를 사용한다.",
+      "제조에 참여한 종업원의 작업 환경을 개선한다.",
+      "중소기업은 지속 가능 제조를 할 수 없다."],
+   a:3,
+   e:"지속 가능 제조는 기업 규모와 관계없이 모든 기업이 실천할 수 있습니다. 중소기업도 친환경 원료 사용, 공정 노동 조건 등을 통해 충분히 지속 가능한 제조를 실현할 수 있습니다.",
+   w:["공급업체 공정 대우는 사회적 지속가능성의 핵심입니다. ✓ 지속가능 제조",
+      "환경 친화적 원료는 환경적 지속가능성의 기본입니다. ✓ 지속가능 제조",
+      "작업 환경 개선은 사회적 지속가능성(직원 복지) 측면입니다. ✓ 지속가능 제조",
+      null]},
+
+  {t:'경영정보',
+   q:'다음 중 정보(information)와 데이터(data)를 구분하는 핵심단어(요소)는?',
+   o:["의미성(meaningfulness)","목적성(purposefulness)","정확성(accuracy)","효과성(effectiveness)"],
+   a:0,
+   e:"데이터는 단순 숫자·사실의 집합이고, 정보는 데이터에 맥락과 의미(meaningfulness)가 부여되어 해석 가능한 형태입니다. '의미성'이 데이터와 정보를 구분하는 핵심 요소입니다.",
+   w:[null,
+      "목적성은 정보 활용 방향과 관련되지만 데이터→정보 변환의 핵심이 아닙니다.",
+      "정확성은 데이터·정보 모두에 필요한 속성으로 이 둘을 구분하는 요소가 아닙니다.",
+      "효과성은 시스템 성과 측정 개념으로 데이터와 정보의 차이를 설명하지 않습니다."]},
+
+  {t:'재무/금융',
+   q:'수업시간에 다룬 위험과 기대수익(risk-return) 간의 관계는 무엇인가?',
+   o:["양과 음의 관계가 섞여 비선형을 만든다.","양의 관계","음의 관계","관계 없음"],
+   a:1,
+   e:"위험(Risk)과 기대수익(Expected Return)은 양의 관계(positive relationship)입니다. 고위험-고수익(High Risk, High Return)은 금융의 기본 원리입니다. 위험이 높을수록 투자자들은 더 높은 수익을 요구합니다.",
+   w:["위험-수익 관계는 선형적 양의 관계로 이해됩니다.",
+      null,
+      "음의 관계라면 위험한 투자가 낮은 수익을 제공한다는 의미로, 누구도 위험한 자산에 투자하지 않을 것입니다.",
+      "관계가 없다면 자산 가격 결정이 불가능합니다."]},
+
+  {t:'마케팅',
+   q:'다음 중 4P의 상품(Product) 관련 의사 결정에 포함되지 않는 것은?',
+   o:["브랜드","디자인","광고","포장"],
+   a:2,
+   e:"4P의 Product(상품)에는 품질·기능·브랜드·디자인·포장·A/S 등이 포함됩니다. 광고(Advertising)는 4P 중 Promotion(촉진)에 해당하는 의사결정 사항입니다.",
+   w:["브랜드(Brand)는 상품 아이덴티티의 핵심 요소입니다. ✓ Product 포함",
+      "디자인(Design)은 상품의 외관·기능 설계입니다. ✓ Product 포함",
+      null,
+      "포장(Packaging)은 상품 보호·정보 전달·마케팅 기능을 합니다. ✓ Product 포함"]},
+
+  {t:'마케팅',
+   q:'다음 중 마케팅 개념의 발전을 시간 순으로 바르게 열거한 것은?',
+   o:["제품개념 → 생산개념 → 판매개념 → 마케팅개념",
+      "생산개념 → 제품개념 → 판매개념 → 마케팅개념",
+      "제품개념 → 판매개념 → 생산개념 → 마케팅개념",
+      "생산개념 → 판매개념 → 제품개념 → 마케팅개념"],
+   a:1,
+   e:"마케팅 개념의 발전 순서: ①생산개념(효율적 생산) → ②제품개념(품질 향상) → ③판매개념(공급과잉 시 공격적 판매) → ④마케팅개념(고객 니즈 충족 중심). 산업화 단계에 따른 순서입니다.",
+   w:["제품개념이 생산개념보다 먼저라는 것은 역사적 흐름과 맞지 않습니다.",
+      null,
+      "이 순서는 역사적 발전 순서와 맞지 않습니다.",
+      "판매개념이 제품개념보다 먼저라는 것은 잘못된 순서입니다."]},
+
+  {t:'경영정보',
+   q:'다음 중 데이터 애널리틱스(data analytics)를 가장 잘 설명하는 정의를 고르시오.',
+   o:["정보기술을 통해 빅데이터를 관리하고 분석하는 방법",
+      "비즈니스 문제를 해결하기 위해 빅데이터를 사용하는 절차",
+      "데이터를 정보로 변환하는데 사용되는 도구",
+      "빅데이터로부터 유용한 정보와 시사점을 도출하는 과정"],
+   a:3,
+   e:"데이터 애널리틱스는 대규모 데이터를 분석하여 유용한 정보와 인사이트(시사점)를 도출하는 '과정(process)'입니다. 단순 관리나 도구가 아닌 의미 있는 결론을 추출하는 전체 흐름을 말합니다.",
+   w:["관리와 분석만으로는 '인사이트 도출'이라는 핵심 목적이 빠집니다.",
+      "비즈니스 문제 해결은 활용의 한 측면이지만, 더 포괄적인 '유용한 정보 도출'이 핵심 정의입니다.",
+      "애널리틱스는 '도구(tool)'가 아닌 '과정(process)'입니다.",
+      null]},
+
+  {t:'회계',
+   q:'재무회계와 관리회계의 차이 중 재무회계와 관련된 내용은 무엇인가?',
+   o:["수익성보다 유동성을 더 중시한다.",
+      "공인관리회계사협회에서 제정된 회계기준을 따라 작성된다.",
+      "주로 기업 외부의 의사결정자를 위한 것이다.",
+      "경영자를 위한 회계이다."],
+   a:2,
+   e:"재무회계(Financial Accounting)는 투자자·채권자·규제기관 등 외부 이해관계자를 위해 IFRS(IASB) 등 표준화된 기준에 따라 재무상태와 경영성과를 보고합니다.",
+   w:["재무회계는 유동성보다 기업의 전반적 재무상태와 성과 정보를 외부에 제공하는 데 초점을 맞춥니다.",
+      "공인관리회계사협회(ICMA/CMA) 기준을 따르는 것은 관리회계입니다. 재무회계는 IASB(IFRS)를 따릅니다.",
+      null,
+      "경영자를 위한 내부 의사결정 지원은 관리회계(Management Accounting)의 목적입니다."]},
+
+  {t:'재무/금융',
+   q:'다음 중 어떤 증권이 회사의 자본금(own money) 조달을 위해 발행되는가?',
+   o:["주식","어음","채권","신용장"],
+   a:0,
+   e:"주식(Stock/Equity)은 기업이 자기자본을 조달하기 위해 발행합니다. 소유권 일부를 투자자에게 부여하고, 원금 상환 의무가 없는 영구적 자금입니다.",
+   w:[null,
+      "어음은 단기 채무 증서로 타인자본(부채) 조달 수단입니다.",
+      "채권(Bond)은 이자 지급과 원금 상환 의무가 있는 타인자본 조달 수단입니다.",
+      "신용장은 국제 무역 대금 지급 보증 문서로, 자본 조달 수단이 아닙니다."]},
+
+  {t:'회계',
+   q:'우리나라를 비롯한 대부분의 국가들이 채택하고 있는 국제회계기준(IFRS)을 제정하는 기관은?',
+   o:["IASCF","SEC","IASB","FASB"],
+   a:2,
+   e:"IASB(International Accounting Standards Board, 국제회계기준위원회)가 IFRS를 제정합니다. IFRS 재단(IASCF) 산하의 독립적인 표준 제정 기구입니다.",
+   w:["IASCF(현 IFRS Foundation)는 IASB의 상위 감독·지원 기구로 기준을 직접 제정하지 않습니다.",
+      "SEC는 미국 증권거래위원회(Securities and Exchange Commission)로 IFRS 제정과 무관합니다.",
+      null,
+      "FASB는 미국의 US GAAP을 제정하는 기관으로, IFRS와는 별개의 기준입니다."]},
+
+  {t:'기술/디지털',
+   q:'플랫폼 기업은 다른 사용자 그룹을 연결해 주는 역할을 한다. 플랫폼 기업의 예로 맞는 것은?',
+   o:["컨설팅 회사","배달 서비스를 이용하는 음식점","온라인 시장","건설 회사"],
+   a:2,
+   e:"온라인 마켓플레이스(예: 아마존·쿠팡·G마켓)는 구매자와 판매자라는 두 그룹을 연결하는 전형적인 플랫폼 비즈니스입니다. 직접 상품을 만들지 않고 참여자들 간의 상호작용을 중개하여 가치를 창출합니다.",
+   w:["컨설팅 회사는 고객에게 직접 서비스를 제공하는 선형(파이프라인) 비즈니스입니다.",
+      "음식점은 플랫폼을 이용하는 사용자이지, 플랫폼 기업이 아닙니다.",
+      null,
+      "건설 회사는 서비스를 직접 제공하는 전통적 비즈니스 모델입니다."]},
+
+  {t:'기업경영',
+   q:'다음 중 IBM이 지난 100년간 지속적으로 유지해온 상품들의 핵심가치는?',
+   o:["사무환경의 생산성 극대화","E-Business 기술력","정보통신 경쟁력","컴퓨터 기술력"],
+   a:0,
+   e:"IBM은 타자기→컴퓨터→소프트웨어→클라우드/AI로 사업이 변해왔지만, 핵심 가치는 항상 '사무환경의 생산성 극대화'였습니다. 특정 기술이 아닌 고객 비즈니스 생산성 향상이라는 본질적 가치를 100년간 유지했습니다.",
+   w:[null,
+      "E-Business는 2000년대의 특정 트렌드로, 100년을 관통하는 핵심가치가 아닙니다.",
+      "정보통신 경쟁력은 너무 포괄적인 표현으로 IBM의 핵심가치를 정확히 나타내지 않습니다.",
+      "IBM은 PC 사업을 레노보에 매각했듯이 특정 기술력 자체가 핵심가치가 아닙니다."]},
+
+  {t:'경영정보',
+   q:'다음 중 경영정보학(Management Information Systems)의 핵심요소가 아닌 것은?',
+   o:["사람(people)","기술(technology)","문화(culture)","정보(information)"],
+   a:2,
+   e:"MIS의 핵심 세 요소는 사람(People)·기술(Technology)·정보(Information/Organization)입니다. 문화(Culture)는 조직 운영에 영향을 미치지만 MIS의 핵심 구성 요소로 정의되지 않습니다.",
+   w:["사람(People): 기술을 사용하고 정보를 활용하는 주체입니다. ✓ 핵심요소",
+      "기술(Technology): 정보를 수집·처리·저장·전달하는 수단입니다. ✓ 핵심요소",
+      null,
+      "정보(Information): MIS의 목적 자체가 정보를 활용한 의사결정 지원입니다. ✓ 핵심요소"]},
+
+  {t:'기술/디지털',
+   q:'마이크로소프트 인터넷 익스플로러(IE)의 시장 점유율이 떨어지게 된 배경으로 알맞은 것은?',
+   o:["사람들은 보통 한가지 브라우저만 사용한다.",
+      "구글의 안드로이드와 애플의 iOS가 모바일 OS시장을 양분하게 되었다.",
+      "마이크로소프트는 2000년부터 IE 업데이트를 하지 않았다.",
+      "사람들은 요즘 인터넷을 거의 하지 않는다."],
+   a:1,
+   e:"스마트폰 대중화로 구글 안드로이드와 애플 iOS가 모바일 OS 시장을 양분하면서, 각각의 기본 브라우저인 크롬과 사파리가 광범위하게 사용되었습니다. IE는 모바일 환경에서 사용할 수 없었기에 전체 브라우저 점유율이 급락했습니다.",
+   w:["실제로 많은 사람들이 여러 브라우저를 사용하며, 단일 브라우저 사용이 IE 하락의 원인이 아닙니다.",
+      null,
+      "마이크로소프트는 2000년대에도 IE를 업데이트했습니다. 모바일 대응 실패가 핵심입니다.",
+      "인터넷 사용은 오히려 폭발적으로 증가했습니다. 모바일 인터넷 확산이 IE 하락의 배경입니다."]},
+
+  {t:'경영정보',
+   q:'다음 중 빅데이터(big data)의 주요 특징이 아닌 것은?',
+   o:["증가속도(velocity)","다양성(variety)","타당성(validity)","크기(volume)"],
+   a:2,
+   e:"빅데이터의 4V 특징: Volume(크기)·Velocity(속도)·Variety(다양성)·Veracity(진실성/정확성)입니다. Validity(타당성)는 4V에 포함되지 않습니다. Veracity(진실성)와 혼동하지 마세요!",
+   w:["Velocity(속도): 빅데이터가 생성되고 처리되는 빠른 속도. ✓ 4V 포함",
+      "Variety(다양성): 텍스트·이미지·동영상·SNS 등 다양한 형태의 데이터. ✓ 4V 포함",
+      null,
+      "Volume(크기): 전통적 방법으로 처리하기 어려울 만큼 큰 데이터 규모. ✓ 4V 포함"]},
+
+  {t:'국제경영',
+   q:'다음 중 맞는 설명은? (해외직접투자 및 국제화 전략)',
+   o:["해외직접투자는 수출과 더불어 기업의 국제화 전략으로 많은 글로벌 기업에 의해 실시되고 있다.",
+      "해외직접투자(FDI)의 형태에는 Wholly Owned Subsidiary와 Foreign Portfolio Investment가 있다.",
+      "중상주의(Mercantilism)는 수입을 촉진하고 수출은 제한하는 아이디어이다.",
+      "오프쇼어링(Offshoring)을 통해 국내로 사업을 복귀하여 국내외 공유가치 창출에 전력한다."],
+   a:0,
+   e:"해외직접투자(FDI)는 수출과 함께 기업의 대표적인 국제화 전략으로, 해외에 직접 투자하여 생산 설비나 자회사를 설립하는 방식입니다.",
+   w:[null,
+      "FDI 형태: 완전 자회사(Wholly Owned Subsidiary)·합작투자(Joint Venture)·인수합병 등. Foreign Portfolio Investment(포트폴리오 투자)는 FDI가 아닙니다.",
+      "중상주의는 반대로 수출을 장려하고 수입을 제한하여 무역 흑자를 추구하는 사상입니다.",
+      "오프쇼어링(Offshoring)은 사업 기능을 해외로 이전하는 것입니다. 국내 복귀는 리쇼어링(Reshoring)입니다."]},
+
+  {t:'회계',
+   q:'다음 중 재무제표의 주요한 목적으로 가장 적절한 것은?',
+   o:["투자자에게 특정기업의 현재 시장가치에 관한 정보를 제공한다.",
+      "경영자의 정보수요에 맞추어 구체적인 정보를 제공한다.",
+      "기업의 과세표준에 따라 국세청에 보고한다.",
+      "기업의 재무상태와 영업성과를 기업 외부의 정보이용자에게 제공한다."],
+   a:3,
+   e:"재무제표의 주요 목적은 투자자·채권자 등 외부 정보이용자가 경제적 의사결정을 내리는 데 필요한 재무상태와 경영성과 정보를 제공하는 것입니다. IFRS 개념체계에서도 이를 재무보고의 목적으로 정의합니다.",
+   w:["재무제표는 역사적 원가 기준의 재무 정보를 제공합니다. 현재 시장가치는 주식시장에서 결정됩니다.",
+      "경영자를 위한 구체적 정보 제공은 관리회계(Management Accounting)의 목적입니다.",
+      "세무 보고는 세무회계의 목적으로, 일반 목적 재무제표와는 별개입니다.",
+      null]},
+
+  {t:'회계',
+   q:'IFRS 재단에서 비재무정보의 보고를 위한 비재무회계기준을 제정할 기구의 이름은?',
+   o:["Global Reporting Initiative(GRI)",
+      "International Integrated Reporting Council(IIRC)",
+      "International Sustainability Standards Board(ISSB)",
+      "Sustainability Accounting Standards Board(SASB)"],
+   a:2,
+   e:"ISSB(국제지속가능성기준위원회)는 IFRS 재단이 설립한 기구로, 지속가능성 관련 비재무정보의 공시 기준(IFRS S1, S2 등)을 제정합니다. 글로벌 지속가능성 보고의 통일성을 도모합니다.",
+   w:["GRI(글로벌 리포팅 이니셔티브)는 독립적인 민간 기구로 지속가능성 보고 기준을 제공하지만, IFRS 재단 산하 기구가 아닙니다.",
+      "IIRC(국제통합보고위원회)는 통합보고 프레임워크를 개발한 기구입니다.",
+      null,
+      "SASB(지속가능성회계기준위원회)는 산업별 지속가능성 회계기준을 개발한 미국 기구입니다."]},
+
+  {t:'운영관리',
+   q:'공급망 관리(Supply Chain Management)를 잘하는 기업의 특징으로 가장 적당한 것은?',
+   o:["매출 대비 이익율(profit margin)이 매우 낮다.",
+      "재고를 필요 이상으로 많이 확보하여 수요를 맞춘다.",
+      "고객의 제품에 대한 수요를 예측하지 않는다.",
+      "기업의 재고 회전율(inventory turnover)이 높다."],
+   a:3,
+   e:"높은 재고 회전율(inventory turnover)은 효과적인 SCM의 핵심 지표입니다. 재고가 빠르게 소진된다는 것은 수요 예측이 정확하고 재고 관리가 효율적임을 나타냅니다. 아마존·월마트가 대표적 사례입니다.",
+   w:["SCM이 잘 되는 기업은 효율적 운영으로 오히려 이익률이 높습니다.",
+      "과도한 재고 보유는 재고 비용 증가와 자본 낭비를 초래합니다. 좋은 SCM은 적정 재고 유지입니다.",
+      "수요 예측은 SCM의 핵심입니다. Toys'R'Us의 수요 예측 실패가 대표적인 반면교사입니다.",
+      null]},
+
+  {t:'기업경영',
+   q:'미국 경영자단체(BRT)에서 기업의 역할에 관해 제시한 내용에 해당되지 않는 것은?',
+   o:["배제가 아닌 포괄적 성장",
+      "주주만이 아닌 다양한 이해관계자들을 고려",
+      "단기가 아닌 장기적 주주가치 추구",
+      "지역이 아닌 국제적 협력체계 구축"],
+   a:3,
+   e:"2019년 BRT(Business Roundtable) 성명서는 이해관계자 전체를 위한 가치 창출로의 전환을 선언했습니다. 포괄적 성장·다양한 이해관계자 고려·장기 가치 추구가 핵심이었으며, '국제적 협력체계 구축'은 해당 내용에 포함되지 않습니다.",
+   w:["BRT 성명서는 모든 이해관계자를 포함하는 포괄적 성장을 강조했습니다. ✓ BRT 내용",
+      "주주뿐 아니라 직원·고객·공급업체·지역사회 등 다양한 이해관계자 고려를 명시했습니다. ✓ BRT 내용",
+      "단기 주주 수익 극대화보다 장기적 관점의 가치 창출을 강조했습니다. ✓ BRT 내용",
+      null]},
+
+  {t:'마케팅',
+   q:'마케팅 의사결정 순서 중 최적의 Positioning의 결정은 무엇에 직접적인 영향을 받아 결정되는가?',
+   o:["가격 정책","상품 정책","촉진 정책","표적 시장"],
+   a:3,
+   e:"STP(Segmentation → Targeting → Positioning) 과정에서 Positioning은 Targeting(표적 시장 선정) 이후에 이루어집니다. 어떤 표적 시장을 선정했느냐에 따라 그 시장 내에서의 포지셔닝 방향이 결정됩니다.",
+   w:["가격 정책은 포지셔닝 결정 후에 영향을 받는 마케팅 믹스(4P) 요소입니다.",
+      "상품 정책도 포지셔닝 전략에 따라 구체화되는 마케팅 믹스 요소입니다.",
+      "촉진(Promotion) 정책 역시 포지셔닝 후에 결정되는 마케팅 믹스 요소입니다.",
+      null]},
+
+  {t:'마케팅',
+   q:'마케팅 개념의 발전 중 생산이 수요를 압도할 때 생긴 개념은?',
+   o:["제품개념","생산개념","판매개념","마케팅개념"],
+   a:2,
+   e:"판매개념(Selling concept)은 공급 과잉 시대에 등장했습니다. 생산능력이 수요를 초과하면서 기업들이 공격적인 판매·촉진 활동으로 소비자에게 제품을 팔아야 했던 시기의 개념입니다.",
+   w:["제품개념: 소비자가 가장 품질 좋은 제품을 선택한다는 관점으로, 품질 개선에 집중합니다.",
+      "생산개념: 저렴하고 구하기 쉬운 제품 선호 → 생산 효율성과 광범위한 유통에 집중합니다.",
+      null,
+      "마케팅개념: 고객의 필요와 욕구를 파악하여 충족시키는 현대적 관점입니다."]},
+
+  {t:'경영정보',
+   q:'___는 데이터로부터 유용한 지식을 추출해서 이를 기업의 중요한 의사결정에 이용하고자 하는 것이다.',
+   o:["정보검색(Information retrieval)",
+      "비즈니스 애널리틱스(Business analytics)",
+      "정보 공학(Information engineering)",
+      "비즈니스 디자인(Business design)"],
+   a:1,
+   e:"비즈니스 애널리틱스(Business Analytics)는 데이터에서 유용한 지식과 인사이트를 추출하여 기업의 중요한 의사결정에 활용하는 분야입니다. 데이터 분석·통계 모델링·예측 분석 등을 통해 비즈니스 가치를 창출합니다.",
+   w:["정보검색(Information Retrieval)은 데이터베이스나 웹에서 필요한 정보를 찾는 기술입니다.",
+      null,
+      "정보 공학(Information Engineering)은 정보 시스템을 체계적으로 구축하기 위한 방법론입니다.",
+      "비즈니스 디자인은 비즈니스 모델이나 프로세스를 설계하는 활동입니다."]},
+
+  {t:'재무/금융',
+   q:'다음 중 금융자산(Financial assets)에 대한 설명으로 옳지 않은 것은?',
+   o:["주식은 기업에 대한 소유권을 나타내는 일종의 증권이다.",
+      "콜 시장(Call market)은 금융기관들이 단기적으로 자금을 빌리거나 빌려주는 시장이다.",
+      "우선주는 현금흐름 권리와 통제권을 모두 보장한다.",
+      "RP(환매조건부채권)는 특정 날짜에 미리 정해진 가격으로 증권을 다시 사들이기로 한 계약이다."],
+   a:2,
+   e:"우선주(Preferred stock)는 배당에 대한 우선권(현금흐름 권리)은 있지만, 의결권(통제권, voting rights)은 일반적으로 없습니다. 의결권은 보통주(Common stock)의 권리입니다.",
+   w:["주식은 기업 소유권 일부를 나타내는 증권입니다. ✓ 올바른 설명",
+      "콜 시장은 금융기관 간 초단기(주로 1일) 자금 거래 시장입니다. ✓ 올바른 설명",
+      null,
+      "RP(Repurchase Agreement): 정해진 날짜에 미리 정한 가격으로 재매입하는 조건의 증권 매매 계약입니다. ✓ 올바른 설명"]},
+
+  {t:'재무/금융',
+   q:'다음 중 한국은행의 기능이 아닌 것은?',
+   o:["통화정책 수립 및 시행","지폐 및 동전 발행","재정정책 수립 및 시행","외환보유액 관리"],
+   a:2,
+   e:"재정정책(Fiscal policy)은 정부가 세금과 지출을 조정하여 경제를 관리하는 정책으로, 기획재정부(정부)의 역할입니다. 한국은행은 통화정책(금리 조정, 통화량 조절)을 담당하는 중앙은행입니다.",
+   w:["한국은행은 기준금리 결정, 통화량 조절 등 통화정책을 수립·시행합니다. ✓ 한국은행 기능",
+      "한국은행은 법정화폐인 지폐와 동전을 발행하는 발권은행입니다. ✓ 한국은행 기능",
+      null,
+      "한국은행은 외환보유액 관리를 통해 환율 안정과 국제 신인도를 유지합니다. ✓ 한국은행 기능"]},
+
+  {t:'재무/금융',
+   q:'한계비용(Marginal cost)에 대한 설명 중 옳은 것은?',
+   o:["생산량에 상관없이 일정하다.",
+      "사소하고 중요하지 않은 비용이다.",
+      "선택에 따른 기회비용이다.",
+      "단위 생산량 증가에 따라 발생하는 비용이다."],
+   a:3,
+   e:"한계비용(Marginal cost)은 생산량을 1단위 추가로 늘릴 때 발생하는 추가 비용입니다. 기업은 한계비용과 한계수익을 비교하여 최적 생산량(MC=MR)을 결정합니다.",
+   w:["생산량에 상관없이 일정한 것은 고정비용(Fixed cost)입니다.",
+      "'한계(marginal)'는 '추가적인'이라는 의미이지 '사소한'이라는 뜻이 아닙니다.",
+      "선택에 따른 기회비용은 기회비용(Opportunity cost) 개념입니다.",
+      null]},
+
+  {t:'국제경영',
+   q:'지역별 소비자 기호와 각국 규제 기준에 맞춰야 하는 요구는?',
+   o:["국가 반응성(National responsiveness)",
+      "법적 준수(Statutory compliance)",
+      "글로벌 통합(Global integration)",
+      "국제경영(International business)"],
+   a:0,
+   e:"국가 반응성(National responsiveness)은 각 현지 시장의 고유한 소비자 니즈·문화·규제 등에 맞게 전략을 조정하는 능력입니다. 다국적 기업의 핵심 과제인 '글로벌 통합 vs 현지 반응성' 균형의 한 축입니다.",
+   w:[null,
+      "법적 준수는 규제 충족에 관한 것으로 소비자 기호를 포함하는 더 넓은 개념인 국가 반응성과 다릅니다.",
+      "글로벌 통합은 반대 개념으로, 전 세계 표준화된 제품·서비스 제공을 의미합니다.",
+      "국제경영은 포괄적 개념으로 특정 전략적 요구를 설명하지 않습니다."]},
+
+  {t:'기술/디지털',
+   q:'인터넷은 일반적으로 가격 투명성과 정보 비대칭성에 어떤 영향을 미치는가?',
+   o:["가격 투명성 ↓, 정보 비대칭성 ↑",
+      "둘 다 ↓",
+      "둘 다 ↑",
+      "가격 투명성 ↑, 정보 비대칭성 ↓"],
+   a:3,
+   e:"인터넷은 가격 비교를 쉽게 만들어 가격 투명성을 높이고(↑), 소비자가 더 많은 정보에 접근하게 하여 판매자-구매자 간 정보 비대칭성을 낮춥니다(↓). 가격 비교 사이트, 제품 리뷰, SNS 등이 소비자 정보력을 크게 향상시켰습니다.",
+   w:["인터넷으로 가격 비교가 쉬워지므로 투명성은 증가합니다.",
+      "가격 투명성은 올라갑니다. 인터넷이 가격 정보를 더 쉽게 접근할 수 있게 합니다.",
+      "정보 비대칭성은 감소합니다. 소비자가 더 많은 정보를 얻을 수 있게 됩니다.",
+      null]},
+
+  {t:'재무/금융',
+   q:'액면가 $1,000, 이자율 10%, 만기 2년, 매년 말 이자 지급. 채권 수익률(YTM)이 5%일 때 채권 가격은?',
+   o:["(100 / (1+5%)) + (100+1,000 / (1+5%))",
+      "(100 / (1+5%)) + (100+1,000 / (1+5%)²)",
+      "(50 / (1+10%)) + (50+1,000 / (1+10%))",
+      "(50 / (1+10%)) + (50+1,000 / (1+10%)²)"],
+   a:1,
+   e:"채권 가격 = 각 현금흐름의 현재가치 합산. 연간 이자 = 1,000×10% = $100. 할인율은 시장 수익률(YTM) 5% 사용. 1년 후: 100/(1+5%), 2년 후: (100+1,000)/(1+5%)². 제곱에 주의!",
+   w:["2년차 현금흐름 할인 시 (1+5%)²로 제곱해야 하지만, 이 보기는 제곱하지 않았습니다.",
+      null,
+      "할인율로 이자율 10%를 사용하는 것은 잘못입니다. 시장 수익률(YTM) 5%로 할인해야 합니다.",
+      "할인율로 이자율 10%를 사용하는 것은 잘못입니다. 채권 수익률 5%로 할인해야 합니다."]},
+
+  {t:'경영정보',
+   q:'데이터는 특정 맥락에서 유의미하고 유용해졌을 때 무엇이 되는가?',
+   o:["데이터베이스","지식(Knowledge)","지혜(Wisdom)","정보(Information)"],
+   a:3,
+   e:"DIKW 모델: Data → Information → Knowledge → Wisdom. 데이터가 특정 맥락에서 처리되어 의미가 부여되면 '정보(Information)'가 됩니다. 예: '25'(데이터) → '서울의 오늘 기온 25도'(정보)",
+   w:["데이터베이스는 데이터를 저장하는 구조적 시스템으로 변환 결과가 아닙니다.",
+      "지식(Knowledge)은 정보가 경험과 결합되어 패턴·원칙으로 발전된 것입니다.",
+      "지혜(Wisdom)는 지식을 바탕으로 올바른 판단을 내리는 능력으로 DIKW의 최상위 개념입니다.",
+      null]},
+
+  {t:'기술/디지털',
+   q:'전통적인 물리적 소매업체에게 고객이 원하는 것을 원하는 시점에 제공하는 데 가장 큰 제약은?',
+   o:["배송비","비디오 불법복제","유통권(Distribution rights)","진열 공간(Shelf space)"],
+   a:3,
+   e:"오프라인 소매점의 가장 큰 제약은 물리적 진열 공간(Shelf space)의 한계입니다. 한정된 공간에 놓을 수 있는 상품이 제한되어 모든 고객의 다양한 수요를 충족하기 어렵습니다. 반면 온라인(아마존 등)은 가상 공간이 무한하여 '롱테일' 전략이 가능합니다.",
+   w:["배송비는 오프라인보다 온라인 소매의 제약입니다.",
+      "불법복제는 디지털 콘텐츠 산업의 문제이지 일반 소매업체의 주요 제약이 아닙니다.",
+      "유통권은 특정 상품 판매 허가와 관련되나, 모든 상품에 대한 물리적 제약이 핵심입니다.",
+      null]},
+
+  {t:'재무/금융',
+   q:'생산량에 관계없이 변하지 않는 비용은 무엇인가?',
+   o:["전환 비용(Switching costs)","고정비(Fixed costs)","총비용(Total costs)","한계비용(Marginal costs)"],
+   a:1,
+   e:"고정비(Fixed costs)는 생산량과 관계없이 일정하게 발생하는 비용입니다. 예: 공장 임대료·기본급·설비 감가상각비 등. 생산을 하든 안 하든 지출됩니다.",
+   w:["전환 비용(Switching costs)은 다른 공급업체나 플랫폼으로 이동할 때 발생하는 비용입니다.",
+      null,
+      "총비용(Total costs) = 고정비 + 변동비로, 생산량이 늘면 총비용도 증가합니다.",
+      "한계비용(Marginal costs)은 생산량 1단위 추가 시 증가하는 비용으로, 생산량에 따라 변합니다."]},
+
+  {t:'국제경영',
+   q:'전 세계적으로 균질한 유형과 품질의 제품과 서비스를 생산·유통하는 것은?',
+   o:["글로벌 통합(Global integration)",
+      "시장 표준화(Market standardization)",
+      "민족주의(Nationalism)",
+      "국경 간 통합(Cross-border integration)"],
+   a:0,
+   e:"글로벌 통합(Global integration)은 전 세계적으로 표준화된 제품과 서비스를 동일하게 생산·유통하는 전략입니다. 규모의 경제와 효율성을 추구하며, 현지 반응성(national responsiveness)과 대비됩니다.",
+   w:[null,
+      "시장 표준화도 유사하지만, 수업에서 사용된 정확한 개념 용어는 '글로벌 통합'입니다.",
+      "민족주의는 자국 이익 우선 정책으로, 글로벌 표준화와 무관합니다.",
+      "국경 간 통합은 일반적 개념으로, 제품 품질의 균질화를 특정하지 않습니다."]},
+
+  {t:'마케팅',
+   q:"AMA(미국 마케팅협회)의 마케팅 정의 빈칸: 'Marketing is the activity, set of institutions, and processes for creating, communicating, delivering, and exchanging offerings that have ( ) for customers, clients, partners, and society at large.'",
+   o:["가치(Value)","의미(Meaning)","감각(Sense)","효용(Utility)"],
+   a:0,
+   e:"AMA 2017년 정의에서 마케팅은 고객·의뢰인·파트너·사회 전반을 위해 '가치(Value)'가 있는 제공물을 창출·커뮤니케이션·전달·교환하는 활동입니다. 마케팅의 본질이 '가치 창출'임을 강조합니다.",
+   w:[null,
+      "의미(Meaning)는 마케팅 AMA 정의에 사용되지 않습니다.",
+      "감각(Sense)은 마케팅 AMA 정의에 사용되지 않습니다.",
+      "효용(Utility)은 경제학적 개념으로, AMA 정의에서는 더 포괄적인 '가치(Value)'를 사용합니다."]},
+
+  {t:'마케팅',
+   q:'마케팅 유형에 대한 설명 중 옳지 않은 것은?',
+   o:["good 마케팅은 태도적 충성도를 중시한다.",
+      "bad 마케팅은 장기적으로 취약하다.",
+      "ugly 마케팅은 시장을 사는 데 집중한다.",
+      "ugly 마케팅은 단기적으로는 수익성이 있다."],
+   a:2,
+   e:"'시장을 사는 데(buying the market)' 집중하는 것은 bad 마케팅의 특징입니다. Bad 마케팅은 할인·쿠폰·판촉으로 단기 구매를 유도하지만 진정한 고객 관계 구축에 실패합니다. Ugly 마케팅은 비윤리적·기만적 방식으로 단기 수익을 추구합니다.",
+   w:["Good 마케팅은 단순 반복 구매(행동적 충성도)를 넘어 브랜드를 진정으로 좋아하는 태도적 충성도를 중시합니다. ✓ 올바른 설명",
+      "Bad 마케팅(가격 할인 중심)은 경쟁사가 쉽게 모방할 수 있어 장기적으로 취약합니다. ✓ 올바른 설명",
+      null,
+      "Ugly 마케팅은 단기적으로 매출을 올릴 수 있지만 장기적으로 브랜드와 기업에 해를 끼칩니다. ✓ 올바른 설명"]},
+
+  {t:'마케팅',
+   q:'좋은 마케팅의 핵심은 전략적 시장지향성이다. 다음 중 시장지향성에 포함되지 않는 것은?',
+   o:["핵심 고객 가치(Core customer value)",
+      "디자인(Design)",
+      "마케팅 계획(Marketing plan)",
+      "제품(Product)"],
+   a:1,
+   e:"시장지향성(Market orientation)의 핵심 구성 요소에는 핵심 고객 가치·마케팅 계획·제품 등이 포함됩니다. 디자인(Design)은 제품 개발의 한 측면이지만, 시장지향성의 독립적 핵심 구성 요소로 분류되지 않습니다.",
+   w:["핵심 고객 가치: 시장지향성의 출발점으로 고객이 원하는 가치를 파악하는 것이 핵심입니다. ✓ 포함",
+      null,
+      "마케팅 계획: 시장지향성을 실행하기 위한 체계적 계획입니다. ✓ 포함",
+      "제품: 고객 가치를 담아내는 핵심 수단입니다. ✓ 포함"]},
+
+  {t:'국제경영',
+   q:'국제 비즈니스에서의 위험 유형이 아닌 것은?',
+   o:["문화 간 위험(Cross-cultural risk)",
+      "국가 위험(Country risk)",
+      "환율 위험(Currency risk)",
+      "고객 위험(Customer risk)"],
+   a:3,
+   e:"국제 비즈니스의 4대 위험 유형: 문화 간 위험·국가 위험·환율 위험·상업적 위험(Commercial risk). 고객 위험(Customer risk)은 국제경영의 공식적 위험 분류에 포함되지 않습니다.",
+   w:["문화 간 위험: 서로 다른 문화권에서 발생하는 오해·갈등·협상 실패 등. ✓ 국제경영 위험",
+      "국가 위험: 정치적 불안정·규제 변화·국유화 위험 등 특정 국가 환경 리스크. ✓ 국제경영 위험",
+      "환율 위험: 환율 변동으로 인한 수익 손실 위험. ✓ 국제경영 위험",
+      null]},
+
+  {t:'재무/금융',
+   q:'주식 투자에 있어 다각화(Diversification)의 결과로 나타나는 것은?',
+   o:["더 낮은 총 위험(Total Risk)",
+      "더 높은 수익률",
+      "높은 위험 높은 수익",
+      "더 낮은 시장 위험(Systematic Risk)"],
+   a:0,
+   e:"분산투자(Diversification)는 비체계적 위험(Unsystematic/Idiosyncratic risk, 개별 기업 고유 위험)을 줄여 포트폴리오의 총 위험(Total Risk)을 낮춥니다. 단, 시장 전체에 영향을 미치는 체계적 위험(Systematic risk)은 분산투자로 제거할 수 없습니다.",
+   w:[null,
+      "분산투자는 수익률을 높이는 것이 아닌 위험을 줄이는 전략입니다.",
+      "분산투자의 목적은 동일 수익률에서 위험을 낮추거나, 동일 위험에서 더 나은 수익을 얻는 것입니다.",
+      "시장 위험(Systematic risk)은 분산투자로 제거할 수 없습니다. 분산투자로 줄어드는 것은 비체계적 위험입니다."]},
+
+  {t:'국제경영',
+   q:'국제 비즈니스의 초국가적 전략(Transnational strategy)에 대한 설명으로 옳은 것은?',
+   o:["높은 글로벌 통합, 높은 현지 반응성",
+      "높은 글로벌 통합, 낮은 현지 반응성",
+      "낮은 글로벌 통합, 높은 현지 반응성",
+      "낮은 글로벌 통합, 낮은 현지 반응성"],
+   a:0,
+   e:"초국가적 전략(Transnational strategy)은 글로벌 효율성(통합)과 현지 반응성을 동시에 높은 수준으로 추구하는 전략입니다. 이론적으로 가장 이상적이지만 실행이 복잡합니다.",
+   w:[null,
+      "높은 통합 + 낮은 현지 반응성 = 글로벌 전략(Global strategy)",
+      "낮은 통합 + 높은 현지 반응성 = 다국적 전략(Multinational/Multi-domestic strategy)",
+      "낮은 통합 + 낮은 현지 반응성 = 국제 전략(International strategy)"]},
+
+  {t:'운영관리',
+   q:'운영관리(Operations Management)에 대한 설명 중 옳지 않은 것은?',
+   o:["자재, 노동, 에너지, 정보 등을 상품과 서비스로 전환하는 과정을 관리한다.",
+      "투입물을 산출물로 전환하여 제품을 만든다.",
+      "고객 수요는 생산 능력(매출)에 고정된다.",
+      "Toys'R'Us는 수요예측, 재고계획, 생산능력 계획 측면에서 운영관리가 좋지 않았다."],
+   a:2,
+   e:"올바른 관점은 반대입니다. 고객 수요는 기업이 통제할 수 없는 외생 변수이며, 기업의 생산 능력이 고객 수요에 맞게 조정되어야 합니다. Toys'R'Us의 수요 예측 실패가 대표적 반면교사입니다.",
+   w:["원재료·노동력·에너지·정보 등 투입물을 상품과 서비스로 변환하는 과정 관리입니다. ✓ 올바른 설명",
+      "투입물(input) → 산출물(output) 변환이 운영관리의 핵심 기능입니다. ✓ 올바른 설명",
+      null,
+      "Toys'R'Us는 온라인 트렌드 대응 실패와 재고·생산능력 관리 실패로 파산했습니다. ✓ 올바른 설명"]},
+
+  {t:'운영관리',
+   q:'공급망(Supply Chain)에 대한 설명 중 옳지 않은 것은?',
+   o:["공급망 하단으로 갈수록 고객과 가까워진다.",
+      "공급망 상단으로 갈수록 원자재에 가까워진다.",
+      "제품은 항상 하향식으로만 흐른다.",
+      "정보와 돈은 상향식으로 흐른다."],
+   a:2,
+   e:"공급망에서 제품은 주로 공급업체→제조업체→유통업체→고객 방향(하향식)으로 흐르지만, 반품·리콜 등의 경우 역방향(고객→공급업체)으로도 흐릅니다. '항상 하향식으로만'이라는 표현이 틀렸습니다.",
+   w:["공급망 하단(downstream)은 고객과 가까운 유통·소매 쪽입니다. ✓ 올바른 설명",
+      "공급망 상단(upstream)은 원자재 공급업체와 가까운 쪽입니다. ✓ 올바른 설명",
+      null,
+      "고객의 주문 정보와 대금은 하단(고객)에서 상단(공급업체)으로 흐릅니다. ✓ 올바른 설명"]},
+
+  {t:'서비스',
+   q:'서비스의 특성에 대한 설명 중 옳지 않은 것은?',
+   o:["고객은 서비스를 함께 창출한다.",
+      "서비스는 먼저 생성되고 이후에 소비된다.",
+      "서비스는 재고로 보관할 수 없다.",
+      "서비스의 품질은 고객마다 다르다."],
+   a:1,
+   e:"서비스의 핵심 특성 중 '비분리성(Inseparability)'에 따르면, 서비스는 생산과 소비가 동시에 일어납니다. '먼저 생성되고 이후에 소비된다'는 것은 유형 제품의 특성이지, 서비스의 특성이 아닙니다.",
+   w:["고객이 서비스 생산 과정에 직접 참여하여 함께 창출합니다(공동 생산). ✓ 올바른 설명",
+      null,
+      "서비스는 재고로 저장할 수 없습니다(소멸성/Perishability). 빈 항공 좌석은 사라집니다. ✓ 올바른 설명",
+      "동일 서비스라도 고객마다 품질 평가가 달라집니다(이질성/Heterogeneity). ✓ 올바른 설명"]},
+
+  {t:'서비스',
+   q:'유형 제품의 수요 변동을 완충하기 위해 재고가 사용된다. 서비스에서 수요 변동 완충을 위해 사용하는 방법은?',
+   o:["고객 대기(Customer waiting)","재고 증가","수요 예측 포기","생산 중단"],
+   a:0,
+   e:"서비스는 재고로 보관할 수 없기 때문에(소멸성), 수요 변동을 완충하는 주요 방법은 '고객 대기(Customer waiting)'입니다. 예: 병원 대기실, 식당 웨이팅, 콜센터 대기 등. 또는 예약 시스템이나 탄력적 인력 운용을 사용하기도 합니다.",
+   w:[null,
+      "서비스는 재고로 보관할 수 없으므로 재고 증가가 불가능합니다. 이는 유형 제품의 완충 방법입니다.",
+      "수요 예측은 운영관리의 핵심이므로 포기할 수 없습니다.",
+      "생산 중단은 서비스 제공 자체를 멈추는 것으로 완충 방법이 될 수 없습니다."]},
+
+  {t:'기술/디지털',
+   q:'다음 중 인터넷과 기술이 우리 삶에 준 변화에 대한 설명으로 올바른 것은?',
+   o:["사람을 만나고 그들과 소통하는 방법이 변화하였다",
+      "정보를 찾고 소비하는 방법이 변화하였다",
+      "여가 시간을 보내는 방법이 변화하였다",
+      "위의 보기 모두 맞는 설명이다"],
+   a:3,
+   e:"인터넷과 기술은 소통 방식(SNS), 정보 소비(검색엔진·유튜브), 여가 활동(스트리밍·게임)을 모두 변화시켰습니다. 세 가지 모두 올바른 설명입니다.",
+   w:["맞는 설명이지만, 더 완전한 답은 ④입니다.",
+      "맞는 설명이지만, 더 완전한 답은 ④입니다.",
+      "맞는 설명이지만, 더 완전한 답은 ④입니다.",
+      null]},
+
+  {t:'기업경영',
+   q:'개인 사업자(Sole Proprietorship)의 장점이 아닌 것은?',
+   o:["쉽게 시작할 수 있음","개인이 수익의 전부를 얻을 수 있음","대리인 문제가 없음","유한 책임(Limited Liability)"],
+   a:3,
+   e:"개인 사업자는 무한책임(Unlimited liability)을 집니다. 사업의 모든 부채에 대해 사업주 개인 재산으로 책임져야 합니다. 유한 책임(Limited Liability)은 주식회사(Corporation)의 장점입니다.",
+   w:["복잡한 법적 절차 없이 쉽게 사업을 시작할 수 있습니다. ✓ 장점",
+      "다른 주주와 수익을 나눌 필요 없이 모든 수익을 본인이 가집니다. ✓ 장점",
+      "주인과 경영자가 동일인이므로 대리인 문제(Agency Problem)가 발생하지 않습니다. ✓ 장점",
+      null]},
+
+  {t:'재무/금융',
+   q:'다음 중 금융시장과 경제의 관계에 대한 설명으로 옳지 않은 것은?',
+   o:["금융시장은 소유와 경영의 분리를 가능하게 하지만 대리인 문제를 야기할 수 있다.",
+      "소비자는 증권을 통해 자산을 저장하고 미래 소비를 가능하게 한다.",
+      "자본이 가장 전망이 좋은 기업으로 흐르기 때문에 자원 배분이 왜곡되고 비효율적이다.",
+      "투자자는 자신의 위험 선호에 맞는 증권을 선택할 수 있다."],
+   a:2,
+   e:"자본이 전망 좋은 기업으로 흐르는 것은 자원 배분을 '효율적으로' 만드는 것입니다. '왜곡되고 비효율적이다'라는 표현이 틀렸습니다. 금융시장의 핵심 기능 중 하나가 자본의 효율적 배분입니다.",
+   w:["소유(주주)와 경영(경영자) 분리는 가능하지만, 이로 인해 대리인 문제가 발생할 수 있습니다. ✓ 올바른 설명",
+      "저축한 돈으로 증권을 구매하여 현재 소비를 미래로 이전(저축)할 수 있습니다. ✓ 올바른 설명",
+      null,
+      "투자자들은 자신의 위험 허용 범위에 맞게 안전 자산~위험 자산까지 선택할 수 있습니다. ✓ 올바른 설명"]},
+
+  {t:'국제경영',
+   q:'다국적기업(MNE)이 신흥시장에 기여하는 사례로 가장 적절한 것은?',
+   o:["테슬라의 전기차 판매",
+      "유니레버와 P&G가 인도에서 2센트 이하 미니 샴푸를 판매함",
+      "삼성과 애플이 전 세계에서 이익을 얻는다",
+      "아마존이 일본 시장에서 가장 많은 수익을 낸다"],
+   a:1,
+   e:"유니레버와 P&G의 인도 미니 샴푸 사례는 BOP(Bottom of the Pyramid) 전략의 대표 사례입니다. 저가 미니 패키지를 통해 저소득층도 고품질 제품을 사용할 수 있게 하여 신흥시장 발전에 기여했습니다.",
+   w:["테슬라는 고가 제품으로 신흥시장 저소득층 접근성 향상에 직접 기여하지 않습니다.",
+      null,
+      "삼성과 애플의 글로벌 이익 창출은 기업 수익성에 관한 설명이지 신흥시장 기여를 보여주지 않습니다.",
+      "일본은 선진국 시장입니다. 신흥시장 기여와 무관합니다."]}
+];
+
+// ── State ──
+let shuffled=[], idx=0, score=0, answered=false;
+const topicStats={};
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function startQuiz(){
+  shuffled=shuffle(QUESTIONS);
+  idx=0;score=0;answered=false;
+  Object.keys(TOPIC_COLORS).forEach(k=>{topicStats[k]={correct:0,total:0}});
+  show('quiz');
+  renderQ();
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQ(){
+  const q=shuffled[idx];
+  answered=false;
+  const total=shuffled.length;
+  const pct=Math.round((idx/total)*100);
+
+  document.getElementById('pFill').style.width=pct+'%';
+  document.getElementById('pPct').textContent=pct+'%';
+  document.getElementById('qNum').textContent=(idx+1)+' / '+total;
+  document.getElementById('scoreChip').textContent='점수 '+score;
+
+  const tc=TOPIC_COLORS[q.t]||'#6366f1';
+  document.getElementById('topicBar').style.background=tc;
+  const tag=document.getElementById('topicTag');
+  tag.style.background=tc;tag.textContent=q.t;
+  document.getElementById('qText').textContent=q.q;
+
+  const ol=document.getElementById('opts');
+  ol.innerHTML='';
+  q.o.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-ltr">${LETTERS[i]}</span><span>${opt}</span>`;
+    btn.onclick=()=>selectAnswer(i);
+    ol.appendChild(btn);
+  });
+
+  document.getElementById('expArea').classList.add('hidden');
+  document.getElementById('btnNext').classList.add('hidden');
+}
+
+function selectAnswer(chosen){
+  if(answered)return;
+  answered=true;
+  const q=shuffled[idx];
+  const isCorrect=(chosen===q.a);
+  if(isCorrect)score++;
+
+  topicStats[q.t]=topicStats[q.t]||{correct:0,total:0};
+  topicStats[q.t].total++;
+  if(isCorrect)topicStats[q.t].correct++;
+
+  const btns=document.getElementById('opts').querySelectorAll('.opt');
+  btns.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===q.a)btn.classList.add('is-correct');
+    else if(i===chosen&&!isCorrect)btn.classList.add('is-wrong');
+  });
+
+  // Show explanation
+  document.getElementById('expMain').textContent=q.e;
+  const ew=document.getElementById('expWrongs');
+  ew.innerHTML='';
+  q.o.forEach((opt,i)=>{
+    if(i===q.a)return;
+    if(!q.w[i])return;
+    const div=document.createElement('div');
+    div.className='exp-wrong';
+    const tc=TOPIC_COLORS[q.t]||'#6366f1';
+    div.innerHTML=`<div class="wlabel"><span class="wltr" style="background:${i===chosen?'#dc2626':'#94a3b8'}">${LETTERS[i]}</span>오답 해설</div><p>${q.w[i]}</p>`;
+    ew.appendChild(div);
+  });
+
+  document.getElementById('expArea').classList.remove('hidden');
+  const nb=document.getElementById('btnNext');
+  nb.classList.remove('hidden');
+  nb.textContent=idx<shuffled.length-1?'다음 문제 →':'결과 보기 →';
+  nb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function nextQ(){
+  idx++;
+  if(idx>=shuffled.length)showResult();
+  else renderQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function showResult(){
+  const total=shuffled.length;
+  const pct=Math.round((score/total)*100);
+  let emoji='😢',title='아직 더 공부가 필요해요!',sub='';
+  if(pct>=90){emoji='🏆';title='완벽합니다!';}
+  else if(pct>=75){emoji='🎉';title='훌륭해요!';}
+  else if(pct>=60){emoji='😊';title='좋아요! 조금만 더!';}
+  else if(pct>=40){emoji='📚';title='더 공부해봐요!';}
+  sub=`${total}문제 중 ${score}문제 정답 (${pct}%)`;
+
+  document.getElementById('resEmoji').textContent=emoji;
+  document.getElementById('resTitle').textContent=title;
+  document.getElementById('resSub').textContent=sub;
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalTotal').textContent='/ '+total;
+
+  const tr=document.getElementById('topicResults');
+  tr.innerHTML='';
+  const topics=Object.keys(TOPIC_COLORS).filter(k=>topicStats[k]&&topicStats[k].total>0);
+  topics.forEach(k=>{
+    const s=topicStats[k];
+    const p=Math.round((s.correct/s.total)*100);
+    const col=TOPIC_COLORS[k]||'#6366f1';
+    const row=document.createElement('div');
+    row.className='tr-row';
+    row.innerHTML=`<span class="tr-name">${k}</span><div class="tr-bg"><div class="tr-fill" style="width:0%;background:${col}" data-pct="${p}"></div></div><span class="tr-score">${s.correct}/${s.total}</span>`;
+    tr.appendChild(row);
+  });
+  show('result');
+  setTimeout(()=>{
+    document.querySelectorAll('.tr-fill').forEach(el=>{
+      el.style.width=el.dataset.pct+'%';
+    });
+  },200);
+}
+
+function restartQuiz(){
+  startQuiz();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Init start screen
+(function(){
+  document.getElementById('totalCount').textContent=QUESTIONS.length;
+  const pills=document.getElementById('topicPills');
+  Object.entries(TOPIC_COLORS).forEach(([name,color])=>{
+    const p=document.createElement('span');
+    p.className='t-pill';
+    p.style.background=color;
+    p.textContent=name;
+    pills.appendChild(p);
+  });
+})();
+</script>
+</body>
+</html>
